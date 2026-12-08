@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Should We Scale Visual Generation at Test Time?</title>
+<meta name="description" content="Depth, breadth and hybrid test-time scaling strategies for compositional visual generation (NeurIPS 2026, Evaluations and Datasets Track).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=202612093">
+<link rel="stylesheet" href="assets/openstack.css?v=202612086">
+</head>
+<body>
+
+<header class="hero">
+  <h1>How Should We Scale Visual Generation at Test Time?</h1>
+  <p class="subtitle">Depth, Breadth, and Hybrid Strategies</p>
+  <p class="authors">
+    <span>Shantanu Jaiswal<sup>1</sup></span>
+    <span>Mihir Prabhudesai<sup>1</sup></span>
+    <span>Nikash Bhardwaj<sup>1</sup></span>
+    <span>Zheyang Qin<sup>1</sup></span>
+    <span>Amir Zadeh<sup>2</sup></span>
+    <span>Chuan Li<sup>2</sup></span>
+    <span>Katerina Fragkiadaki<sup>1</sup></span>
+    <span>Deepak Pathak<sup>1</sup></span>
+  </p>
+  <p class="affiliations"><span><sup>1</sup>Carnegie Mellon University</span><span><sup>2</sup>Lambda</span></p>
+  <p class="venue">NeurIPS 2026 &middot; Evaluations and Datasets Track</p>
+  <nav class="links">
+    <a class="btn" href="https://arxiv.org/abs/2612.11710"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" d="M3.5 1.5h6l3 3v10h-9z M9.5 1.5v3h3 M5.5 8h5 M5.5 10.5h5 M5.5 13h3"/></svg><span>arXiv</span></a>
+    <a class="btn" href="https://github.com/shantanuj/tts-visgen"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>Code</span></a>
+    <a class="btn" href="https://huggingface.co/shanj2024/tts-visgen-router"><svg class="btn-icon" viewBox="0 0 95 88" aria-hidden="true"><path fill="#FFD21E" d="M47.21 76.5a34.75 34.75 0 1 0 0-69.5 34.75 34.75 0 0 0 0 69.5Z" /> <path fill="#FF9D0B" d="M81.96 41.75a34.75 34.75 0 1 0-69.5 0 34.75 34.75 0 0 0 69.5 0Zm-73.5 0a38.75 38.75 0 1 1 77.5 0 38.75 38.75 0 0 1-77.5 0Z" /> <path fill="#3A3B45" d="M58.5 32.3c1.28.44 1.78 3.06 3.07 2.38a5 5 0 1 0-6.76-2.07c.61 1.15 2.55-.72 3.7-.32ZM34.95 32.3c-1.28.44-1.79 3.06-3.07 2.38a5 5 0 1 1 6.76-2.07c-.61 1.15-2.56-.72-3.7-.32Z" /> <path fill="#FF323D" d="M46.96 56.29c9.83 0 13-8.76 13-13.26 0-2.34-1.57-1.6-4.09-.36-2.33 1.15-5.46 2.74-8.9 2.74-7.19 0-13-6.88-13-2.38s3.16 13.26 13 13.26Z" /> <path fill="#3A3B45" fill-rule="evenodd" d="M39.43 54a8.7 8.7 0 0 1 5.3-4.49c.4-.12.81.57 1.24 1.28.4.68.82 1.37 1.24 1.37.45 0 .9-.68 1.33-1.35.45-.7.89-1.38 1.32-1.25a8.61 8.61 0 0 1 5 4.17c3.73-2.94 5.1-7.74 5.1-10.7 0-2.34-1.57-1.6-4.09-.36l-.14.07c-2.31 1.15-5.39 2.67-8.77 2.67s-6.45-1.52-8.77-2.67c-2.6-1.29-4.23-2.1-4.23.29 0 3.05 1.46 8.06 5.47 10.97Z" clip-rule="evenodd" /> <path fill="#FF9D0B" d="M70.71 37a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5ZM24.21 37a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5ZM17.52 48c-1.62 0-3.06.66-4.07 1.87a5.97 5.97 0 0 0-1.33 3.76 7.1 7.1 0 0 0-1.94-.3c-1.55 0-2.95.59-3.94 1.66a5.8 5.8 0 0 0-.8 7 5.3 5.3 0 0 0-1.79 2.82c-.24.9-.48 2.8.8 4.74a5.22 5.22 0 0 0-.37 5.02c1.02 2.32 3.57 4.14 8.52 6.1 3.07 1.22 5.89 2 5.91 2.01a44.33 44.33 0 0 0 10.93 1.6c5.86 0 10.05-1.8 12.46-5.34 3.88-5.69 3.33-10.9-1.7-15.92-2.77-2.78-4.62-6.87-5-7.77-.78-2.66-2.84-5.62-6.25-5.62a5.7 5.7 0 0 0-4.6 2.46c-1-1.26-1.98-2.25-2.86-2.82A7.4 7.4 0 0 0 17.52 48Zm0 4c.51 0 1.14.22 1.82.65 2.14 1.36 6.25 8.43 7.76 11.18.5.92 1.37 1.31 2.14 1.31 1.55 0 2.75-1.53.15-3.48-3.92-2.93-2.55-7.72-.68-8.01.08-.02.17-.02.24-.02 1.7 0 2.45 2.93 2.45 2.93s2.2 5.52 5.98 9.3c3.77 3.77 3.97 6.8 1.22 10.83-1.88 2.75-5.47 3.58-9.16 3.58-3.81 0-7.73-.9-9.92-1.46-.11-.03-13.45-3.8-11.76-7 .28-.54.75-.76 1.34-.76 2.38 0 6.7 3.54 8.57 3.54.41 0 .7-.17.83-.6.79-2.85-12.06-4.05-10.98-8.17.2-.73.71-1.02 1.44-1.02 3.14 0 10.2 5.53 11.68 5.53.11 0 .2-.03.24-.1.74-1.2.33-2.04-4.9-5.2-5.21-3.16-8.88-5.06-6.8-7.33.24-.26.58-.38 1-.38 3.17 0 10.66 6.82 10.66 6.82s2.02 2.1 3.25 2.1c.28 0 .52-.1.68-.38.86-1.46-8.06-8.22-8.56-11.01-.34-1.9.24-2.85 1.31-2.85Z" /> <path fill="#FFD21E" d="M38.6 76.69c2.75-4.04 2.55-7.07-1.22-10.84-3.78-3.77-5.98-9.3-5.98-9.3s-.82-3.2-2.69-2.9c-1.87.3-3.24 5.08.68 8.01 3.91 2.93-.78 4.92-2.29 2.17-1.5-2.75-5.62-9.82-7.76-11.18-2.13-1.35-3.63-.6-3.13 2.2.5 2.79 9.43 9.55 8.56 11-.87 1.47-3.93-1.71-3.93-1.71s-9.57-8.71-11.66-6.44c-2.08 2.27 1.59 4.17 6.8 7.33 5.23 3.16 5.64 4 4.9 5.2-.75 1.2-12.28-8.53-13.36-4.4-1.08 4.11 11.77 5.3 10.98 8.15-.8 2.85-9.06-5.38-10.74-2.18-1.7 3.21 11.65 6.98 11.76 7.01 4.3 1.12 15.25 3.49 19.08-2.12Z" /> <path fill="#FF9D0B" d="M77.4 48c1.62 0 3.07.66 4.07 1.87a5.97 5.97 0 0 1 1.33 3.76 7.1 7.1 0 0 1 1.95-.3c1.55 0 2.95.59 3.94 1.66a5.8 5.8 0 0 1 .8 7 5.3 5.3 0 0 1 1.78 2.82c.24.9.48 2.8-.8 4.74a5.22 5.22 0 0 1 .37 5.02c-1.02 2.32-3.57 4.14-8.51 6.1-3.08 1.22-5.9 2-5.92 2.01a44.33 44.33 0 0 1-10.93 1.6c-5.86 0-10.05-1.8-12.46-5.34-3.88-5.69-3.33-10.9 1.7-15.92 2.78-2.78 4.63-6.87 5.01-7.77.78-2.66 2.83-5.62 6.24-5.62a5.7 5.7 0 0 1 4.6 2.46c1-1.26 1.98-2.25 2.87-2.82A7.4 7.4 0 0 1 77.4 48Zm0 4c-.51 0-1.13.22-1.82.65-2.13 1.36-6.25 8.43-7.76 11.18a2.43 2.43 0 0 1-2.14 1.31c-1.54 0-2.75-1.53-.14-3.48 3.91-2.93 2.54-7.72.67-8.01a1.54 1.54 0 0 0-.24-.02c-1.7 0-2.45 2.93-2.45 2.93s-2.2 5.52-5.97 9.3c-3.78 3.77-3.98 6.8-1.22 10.83 1.87 2.75 5.47 3.58 9.15 3.58 3.82 0 7.73-.9 9.93-1.46.1-.03 13.45-3.8 11.76-7-.29-.54-.75-.76-1.34-.76-2.38 0-6.71 3.54-8.57 3.54-.42 0-.71-.17-.83-.6-.8-2.85 12.05-4.05 10.97-8.17-.19-.73-.7-1.02-1.44-1.02-3.14 0-10.2 5.53-11.68 5.53-.1 0-.19-.03-.23-.1-.74-1.2-.34-2.04 4.88-5.2 5.23-3.16 8.9-5.06 6.8-7.33-.23-.26-.57-.38-.98-.38-3.18 0-10.67 6.82-10.67 6.82s-2.02 2.1-3.24 2.1a.74.74 0 0 1-.68-.38c-.87-1.46 8.05-8.22 8.55-11.01.34-1.9-.24-2.85-1.31-2.85Z" /> <path fill="#FFD21E" d="M56.33 76.69c-2.75-4.04-2.56-7.07 1.22-10.84 3.77-3.77 5.97-9.3 5.97-9.3s.82-3.2 2.7-2.9c1.86.3 3.23 5.08-.68 8.01-3.92 2.93.78 4.92 2.28 2.17 1.51-2.75 5.63-9.82 7.76-11.18 2.13-1.35 3.64-.6 3.13 2.2-.5 2.79-9.42 9.55-8.55 11 .86 1.47 3.92-1.71 3.92-1.71s9.58-8.71 11.66-6.44c2.08 2.27-1.58 4.17-6.8 7.33-5.23 3.16-5.63 4-4.9 5.2.75 1.2 12.28-8.53 13.36-4.4 1.08 4.11-11.76 5.3-10.97 8.15.8 2.85 9.05-5.38 10.74-2.18 1.69 3.21-11.65 6.98-11.76 7.01-4.31 1.12-15.26 3.49-19.08-2.12Z" /></svg><span>Router weights</span></a>
+  </nav>
+</header>
+
+<main>
+
+<p class="tldr"><b>TL;DR</b> We study how to allocate test-time compute in visual generation: parallel sampling suits simple prompts, refinement fixes compositional errors at a throughput cost, and our proposed hybrids give the best accuracy&ndash;cost tradeoff, further improved by adaptive routing. Applied to a small open-weight setup (an 8-step Qwen-Image-2.1-Turbo with Inkling 2 Mini), <a href="#open-stack">our best hybrid beats GPT-Image-2.6 (flare) in prompt adherence</a> on GenEval2 and T2I-CoReBench and matches Nano Banana 2 and Pro on the latter, at 35&ndash;71% lower cost per&nbsp;prompt.</p>
+
+<section id="explorer" class="wide">
+
+  <div class="chart-controls ex-ds">
+    <div class="seg" id="seg-ds" aria-label="Benchmark"><button data-v="cm" class="on">ConceptMix</button><button data-v="cb">T2I-CoReBench</button><button data-v="ge2">GenEval2</button></div>
+  </div>
+  <div class="ex-tabs" role="tablist" id="ex-tabs"></div>
+  <p class="ex-prompt" id="ex-prompt"></p>
+
+  <div class="ex-controls">
+    <button class="ctrl" id="play" aria-label="Play">&#9654;</button>
+    <button class="ctrl" id="step-back" aria-label="Previous round">&#8249;</button>
+    <button class="ctrl" id="step-fwd" aria-label="Next round">&#8250;</button>
+    <input type="range" id="round" min="0" max="16" value="0" aria-label="Round">
+    <span class="round-label" id="round-label">round 0 of 16</span>
+    <div class="seg" id="seg-budget" aria-label="Budget"><span class="seg-label">Budget</span><button data-v="4">4 calls</button><button data-v="16" class="on">16 calls</button></div>
+  </div>
+
+  <div class="ex-grid">
+    <div class="ex-col" data-strategy="P">
+      <div class="ex-head"><span class="swatch" style="background:var(--parallel)"></span>Parallel sampling</div>
+      <div class="ex-sub" id="sub-P"></div>
+      <div class="tiles" id="tiles-P"></div>
+      <div class="ex-status" id="status-P"></div>
+      <div class="ex-out" id="out-P"></div>
+    </div>
+    <div class="ex-col" data-strategy="IR">
+      <div class="ex-head"><span class="swatch" style="background:var(--refine)"></span>Iterative refinement</div>
+      <div class="ex-sub" id="sub-IR"></div>
+      <div class="tiles" id="tiles-IR"></div>
+      <div class="ex-status" id="status-IR"></div>
+      <div class="ex-out" id="out-IR"></div>
+    </div>
+    <div class="ex-col" data-strategy="H">
+      <div class="ex-head"><span class="swatch" style="background:var(--hybrid)"></span>Hybrid (P-SS-IR)</div>
+      <div class="ex-sub" id="sub-H"></div>
+      <div class="tiles hybrid" id="tiles-H"></div>
+      <div class="ex-status" id="status-H"></div>
+      <div class="ex-out" id="out-H"></div>
+    </div>
+  </div>
+
+  <div class="ex-legend">
+    <span><i class="key" style="border-color:var(--parallel)"></i>sample from the prompt</span>
+    <span><i class="key" style="border-color:var(--stepwise)"></i>plan step (step-by-step construction)</span>
+    <span><i class="key" style="border-color:var(--refine)"></i>edit written by the critic</span>
+    <span><i class="key kept"></i>kept by the in-loop verifier</span>
+  </div>
+
+  <details class="toggle checks-toggle">
+    <summary>Judge checks for this prompt</summary>
+    <div class="checks" id="checks"></div>
+  </details>
+
+  <p class="note" id="ex-note" hidden></p>
+</section>
+
+<section id="abstract">
+  <details class="toggle os-abstract">
+    <summary>Abstract</summary>
+  <p>
+    Test-time scaling is increasingly used to improve visual generation, yet it remains unclear how best to select
+    and combine scaling strategies given their tradeoffs in accuracy, latency, throughput, compute cost, and visual
+    quality. We study this question by systematically evaluating test-time strategies including sampler-depth
+    scaling, breadth-oriented parallel sampling, step-by-step construction, iterative refinement, and hybrid
+    breadth&ndash;depth policies for compositional text-to-image generation. Our results show that the preferred
+    strategy depends on prompt complexity and cost assumptions: parallel sampling remains competitive for simpler
+    prompts and high-throughput settings, while iterative refinement becomes increasingly useful as prompts require
+    more object, spatial, numeric, and relational bindings. Surprisingly, step-by-step generation does not
+    consistently inherit the benefits of step-by-step reasoning in language models, since early visual decisions
+    about field of view, layout, scale, and resolution can constrain later edits. Across fixed budgets, our proposed
+    hybrid policies often provide the strongest accuracy&ndash;cost tradeoff through combinations of exploration,
+    construction, and refinement. With only an 8-step Qwen-Image-2.1-Turbo and Inkling 2 Mini, our best hybrid policy
+    beats GPT-Image-2.6 (flare) in prompt adherence on GenEval2 and T2I-CoReBench, and matches Nano Banana 2 and Pro on
+    the latter, at lower cost per prompt. Finally, we show that refinement-based scaling is bottlenecked by verifier and
+    editor reliability, and that adaptive routing can recover much of the benefit of fixed hybrid policies at lower
+    average cost in a proof-of-concept study on Qwen-Image. Overall, we find that effective test-time scaling
+    depends on matching the policy to the prompt and deployment bottleneck: breadth supports exploration and
+    throughput, depth supports semantic repair, and hybrid and adaptive policies offer the strongest tradeoff when
+    compositional correctness is the priority. Together, our findings provide practical guidance for scaling
+    test-time compute in visual generative models.
+  </p>
+  </details>
+</section>
+
+<section id="strategies">
+  <h2>Test-time strategies</h2>
+  <figure>
+    <div class="ov-tabs" id="ov-tabs"></div>
+    <div class="ov-wrap" id="ov-wrap">
+      <img src="assets/figures/overview.png" alt="Test-time scaling strategies: sampler depth, parallel sampling, step-by-step construction, iterative refinement and hybrid depth-breadth policies.">
+    </div>
+    <div class="ov-desc" id="ov-desc"></div>
+    <figcaption>
+      <b>Different test-time scaling strategies for visual generation under a given compute budget.</b>
+      Compute can be allocated to more denoising steps, parallel seed generation with verifier selection,
+      progressive step-by-step generation, iterative refinement, or hybrid depth&ndash;breadth policies. These choices
+      trade off prompt adherence, latency, verifier/editor dependence, and visual quality.
+    </figcaption>
+  </figure>
+</section>
+
+<section id="results" class="wide">
+  <h2>How do test-time strategies scale with computational budget and prompt complexity?</h2>
+  <p class="q-why">Strategies spend the same budget very differently, so we compare them at matched image-call budgets, on prompts that ask for one to seven concepts at once.</p>
+  <div class="chart-controls">
+    <div class="seg" id="seg-model">
+      <button data-v="qwen" class="on">Qwen-Image</button><button data-v="nano">Nano-Banana</button>
+    </div>
+    <div class="seg" id="seg-view">
+      <button data-v="budget" class="on">Increasing budget</button><button data-v="complexity">Increasing prompt complexity</button>
+    </div>
+  </div>
+  <div class="chart-wrap">
+    <svg id="chart" viewBox="0 0 720 400" role="img" aria-label="ConceptMix full-solve rate by strategy"></svg>
+    <div class="tooltip" id="tooltip" hidden></div>
+  </div>
+  <div class="chart-legend" id="chart-legend"></div>
+  <p class="note" id="chart-note"></p>
+
+  <div class="finding">
+    <span class="finding-n">Finding 1</span>
+    Test-time compute is not a single knob: under given budgets, how compute is allocated matters. Breadth (parallel
+    sampling) is effective at low budgets, but refinement-based depth becomes increasingly important as prompts become
+    more compositionally complex; combining both gives the strongest scaling across models.
+  </div>
+  <figure class="ifig" data-fig="budget_complexity">
+    <div class="ifig-svg"><img src="assets/figures/budget_complexity.png" alt="Each strategy's full-solve rate minus parallel sampling's at low and high compute, for simpler and complex prompts."></div>
+    <figcaption>
+      Stratified budget &times; complexity on ConceptMix: each strategy's full-solve rate minus parallel sampling's, at
+      low vs. high compute for simpler vs. complex prompts. At low compute, parallel sampling leads on simpler prompts
+      and refinement-based strategies on complex ones; at high compute, strategies are close on simpler prompts and
+      hybrid is strongest on complex ones.
+    </figcaption>
+  </figure>
+</section>
+
+<section id="breadth" class="wide">
+  <h2>When is breadth enough, and what does it still do better than depth?</h2>
+  <p class="q-why">Parallel sampling is a strong baseline at low budgets. We look at when it stops paying off, and what it keeps that depth loses.</p>
+  <div class="pdemo" id="pdemo">
+    <div class="pd-tabs" id="pd-tabs"></div>
+    <p class="pd-prompt" id="pd-prompt"></p>
+    <div class="pd-scroll"><table class="pd-table" id="pd-table"></table></div>
+    <p class="pd-edit" id="pd-edit"></p>
+    <p class="note" id="pd-note">Real runs behind the persistence figure: Qwen-Image-2512 and Qwen-Image-Edit-2511, with
+      Qwen3-VL-30B-A3B answering the yes/no checks and writing the edits.</p>
+  </div>
+  <div class="two side wide-left">
+    <figure class="ifig" data-fig="persistence">
+      <div class="ifig-svg"><img src="assets/figures/error_persistence.png" alt="Error persistence under breadth-only sampling."></div>
+      <figcaption>Breadth-only sampling repeatedly produces candidates with the same unresolved constraints.</figcaption>
+    </figure>
+    <figure class="ifig" data-fig="preference">
+      <div class="ifig-svg"><img src="assets/figures/preference.png" alt="Human preference study."></div>
+      <figcaption>Human preference: hybrid refinement is preferred for prompt adherence, parallel sampling for aesthetics.</figcaption>
+    </figure>
+  </div>
+  <div class="finding">
+    <span class="finding-n">Finding 2</span>
+    Breadth is effective when correct samples already exist in the model distribution, especially for appearance
+    attributes such as color and texture. However, for spatial, numeric, shape, size, and complex multi-object
+    constraints, errors are more systematic across samples, making pure breadth sample-inefficient. Hybrid strategies
+    are strongest because they use breadth for exploration and depth for targeted correction. Repeated edits, however,
+    can accumulate visual drift, whereas breadth better preserves native image quality.
+  </div>
+</section>
+
+<section id="depth" class="wide">
+  <h2>Does depth help by preventing errors or correcting them?</h2>
+  <p class="q-why">Systematic errors are where breadth fails. Depth can address them in two ways: build the image step by step, or generate it whole and edit what is wrong.</p>
+  <div class="two side">
+    <figure class="ifig" data-fig="error_steps">
+      <div class="ifig-svg"><img src="assets/figures/error_steps.png" alt="Error rate over refinement steps at budget 16."></div>
+      <figcaption>Error rate per step at B=16. Step-by-step makes fewer errors initially, but iterative refinement fixes more and ends with fewer errors (12.9% vs. 17.2%).</figcaption>
+    </figure>
+    <figure class="ifig" data-fig="error_flow">
+      <div class="ifig-svg"><img src="assets/figures/error_flow.png" alt="Per-step repair and introduction rates."></div>
+      <figcaption>Per-step repair rate (failed questions fixed) and introduction rate (satisfied questions that newly fail), pooled over all steps.</figcaption>
+    </figure>
+  </div>
+  <div class="finding">
+    <span class="finding-n">Finding 3</span>
+    Constructive and corrective depth provide complementary benefits. Step-by-step generation can reduce the number of
+    initial errors by decomposing a prompt into simpler steps, but iterative refinement repairs a larger fraction of
+    errors once they occur. Combining planned construction with verifier-guided correction gives the strongest policies
+    we tested.
+  </div>
+</section>
+
+<section id="failures">
+  <h2>Where does each strategy fail, and how do hybrids recover?</h2>
+  <p class="q-why">Saved states of real runs on the same ConceptMix prompts: Qwen-Image and Qwen-Image-Edit (512&times;512), 16 image calls per run, and the same planner, verifier and critic for every strategy.</p>
+  <div class="qf" id="qfail">
+    <div class="pd-tabs qf-tabs" role="tablist">
+      <button class="qf-par on" data-q="parallel" role="tab" aria-selected="true">Parallel sampling</button>
+      <button class="qf-sbs" data-q="sbs" role="tab" aria-selected="false">Step-by-step</button>
+      <button class="qf-ref" data-q="refinement" role="tab" aria-selected="false">Iterative refinement</button>
+      <button class="qf-hyb" data-q="hybrid" role="tab" aria-selected="false">Hybrid</button>
+    </div>
+    <figure class="qf-panel" data-q="parallel">
+      <div class="qf-img"><img src="assets/figures/qual_parallel.jpg" alt="Parallel sampling failure cases: 16 samples share the same missing attribute." loading="lazy"></div>
+      <figcaption><b>Samples share the same mistake.</b> Independent samples share the generator&rsquo;s default rendering of an object: none of the 16 samples draws brown carrots (a) or rectangle-shaped bees (b), so additional samples do not help. In (b) the verifier also gives the selected sample a perfect score. One refinement edit of the first sample adds the missing attribute in both cases.</figcaption>
+    </figure>
+    <figure class="qf-panel" data-q="sbs" hidden>
+      <div class="qf-img"><img src="assets/figures/qual_step_by_step.jpg" alt="Step-by-step construction failure cases: early visual decisions constrain later steps." loading="lazy"></div>
+      <figcaption><b>Early visual decisions constrain later steps.</b> (a) The first image frames the scene in a round porthole; later steps draw the house and oranges inside this frame and never produce a house containing three oranges. (b) Step 3 (&ldquo;add a clear sky&rdquo;) moves the camera from overhead to eye level, so the circular road painted at step 7 reads as a curved path and the output has no centered circular road. (c) The step that makes the ducks heart-shaped (step 11) replaces each duck with a black heart, and the output contains no ducks. The rightmost image is an image from another strategy that satisfies the same prompt.</figcaption>
+    </figure>
+    <figure class="qf-panel" data-q="refinement" hidden>
+      <div class="qf-img"><img src="assets/figures/qual_refinement.jpg" alt="Iterative refinement failure cases: verifier misses and edits that break satisfied constraints." loading="lazy"></div>
+      <figcaption><b>Refinement is only as good as its verifier, critic and editor.</b> (a) The initial sample is a close-up of the giraffe&rsquo;s head, yet the verifier scores it as fully correct. The critic only asks for changes to the book (edits 2, 5, and 7) and never for a view of a huge, standing giraffe, so the initial sample remains the output. (b) The initial sample already has four heart-shaped sushi pieces, plus two other pieces. The critic asks for exactly four heart-shaped pieces (edits 1 and 2): edit 1 changes almost nothing, and edit 2 removes the two extra pieces but also two of the hearts, adding flowers. Edit 3, asked to change only the tree, also adds a third heart; the verifier scores this image as fully correct, and it becomes the output. The rightmost image is an image from another strategy that satisfies the same prompt.</figcaption>
+    </figure>
+    <figure class="qf-panel" data-q="hybrid" hidden>
+      <div class="qf-img"><img src="assets/figures/qual_hybrid.jpg" alt="Hybrid success cases: on the same prompts the three single strategies fail and the hybrid succeeds." loading="lazy"></div>
+      <figcaption><b>The hybrid succeeds where each single strategy fails.</b> On the same prompts, parallel sampling, step-by-step construction, and refinement each fail (left), while the hybrid (parallel streams, step-by-step construction and iterative refinement) succeeds. It runs two streams (rows) and outputs the highest-scoring state after the last construction step; here several states score 1.0, and ties go to the earliest state, which is in stream 1. In stream 1, the first construction step sets the layout, critic-guided refinements correct shapes, and the second construction step adds remaining attributes. In (b) a refinement asked to preserve the image turns the chairs into ovals, and the next refinement restores them.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="hybrids">
+  <h2>How best to combine parallel sampling, step-by-step construction, and iterative refinement?</h2>
+  <p class="q-why">Each mechanism helps in a different way: breadth explores, construction starts with fewer errors, and refinement corrects the rest.</p>
+  <figure class="ifig" data-fig="hybrids">
+    <div class="ifig-svg"><img src="assets/figures/hybrids.png" alt="Hybrid designs under matched budgets on ConceptMix."></div>
+    <figcaption>
+      Hybrid designs under matched image-generation budgets on ConceptMix. <b>Left</b>: how each design spends its
+      B=16 calls (one marker per call). <b>Right</b>: full-solve rate of designs at B=4 and B=16, with P-SS-IR, which
+      combines all three mechanisms, being most competitive across budgets.
+    </figcaption>
+  </figure>
+  <div class="finding">
+    <span class="finding-n">Finding 4</span>
+    Combining breadth, construction, and refinement (P-SS-IR) works best at higher budgets, while at low budgets hybrid
+    designs with step-by-step construction perform competitively. Sampling candidates at each step instead of running
+    independent streams helps construction (SS-P), but is not effective for refinement (DoB).
+  </div>
+</section>
+
+<section id="pareto" class="wide">
+  <h2>What is the best depth&ndash;breadth allocation under practical costs?</h2>
+  <p class="q-why">An edit costs more than a sample, and parallel calls run at the same time, so equal image-call budgets do not mean equal latency, compute or throughput.</p>
+  <figure class="ifig" data-fig="pareto">
+    <div class="ifig-svg"><img src="assets/figures/pareto.png" alt="Pareto analysis of depth-breadth allocations on ConceptMix and T2I-CompBench."></div>
+    <figcaption>
+      Pareto analysis of depth&ndash;breadth allocations on ConceptMix and T2I-CompBench. Each point corresponds to a
+      policy with P parallel candidates and I refinement steps. Parallel sampling gives best latency and theoretical
+      throughput when sufficient workers are available, while iterative and hybrid policies achieve stronger
+      image-generator FLOP-matched accuracy. Hybrid policies improve compositional correctness by combining
+      exploration and correction, but incur more cost as I2I steps are more expensive than T2I.
+    </figcaption>
+  </figure>
+  <div class="finding">
+    <span class="finding-n">Finding 5</span>
+    The optimal allocation depends on the bottleneck. Parallel sampling is best for latency and theoretical throughput
+    when enough workers are available, while iterative and hybrid policies are stronger under image-generator
+    FLOP-matched accuracy because they directly correct systematic errors. Hybrid policies trade extra sequential edit
+    cost for compositional correctness.
+  </div>
+</section>
+
+<section id="router" class="wide">
+  <h2>Can adaptive policies reduce cost?</h2>
+  <p class="q-why">A fixed hybrid spends its full budget even on easy prompts. We train a small router that, given a budget, picks an allocation per prompt and can use fewer image calls than the budget allows.</p>
+  <div class="rdemo" id="rdemo">
+    <div class="pd-tabs" id="rd-tabs"></div>
+    <p class="pd-prompt" id="rd-prompt"></p>
+    <div class="rd-body">
+      <div class="rd-scores" id="rd-scores"></div>
+      <div class="rd-alloc" id="rd-alloc"></div>
+    </div>
+    <p class="pd-edit" id="rd-text"></p>
+    <p class="note" id="rd-note">Picks of the released router at a budget of 16 image calls, the budget it is calibrated for. It only chooses the allocation; these
+      picks were not run here. Compute is from the router&rsquo;s cost table, relative to the fixed hybrid
+      (2 parallel &times; 8 iterations).</p>
+  </div>
+  <div class="two side">
+  <figure class="ifig ifig-part" data-fig="router" data-part="a" data-crop="0,208">
+    <div class="ifig-svg"><img src="assets/figures/router.png" alt="Full-solve rate of the fixed hybrid and the router, with compute saved."></div>
+    <figcaption>
+      Full-solve rate of the fixed hybrid and the router in the reference setting (B=16) and under unseen transfer,
+      with the percentage of compute the router saves.
+    </figcaption>
+  </figure>
+  <figure class="ifig ifig-part" data-fig="router" data-part="b" data-crop="208,411.68">
+    <div class="ifig-svg"><img src="assets/figures/router.png" alt="The router's choices by budget and prompt complexity."></div>
+    <figcaption>
+      The router&rsquo;s choices by budget and prompt complexity: mostly pure strategies at B=4 and hybrids at B=16.
+    </figcaption>
+  </figure>
+  </div>
+  <div class="finding">
+    <span class="finding-n">Finding 6</span>
+    Refinement-based scaling is component-bottlenecked and prompt-dependent. Selected open-weight VLMs perform
+    comparably to proprietary ones, but gains are limited by diagnosis errors and I2I editing failures. Adaptive
+    allocation through a trained router reduces unnecessary refinement by using depth selectively, maintaining
+    accuracy while improving cost and throughput.
+  </div>
+</section>
+
+<section id="open-stack" class="wide">
+  <h2>Can test-time scaling make a small open model competitive with frontier generators?</h2>
+  <p class="q-why">We apply our strongest hybrid policy, P-SS-IR, to a small, fast open-weight setup and compare it with proprietary generators on two recent benchmarks for prompt adherence.</p>
+  <p class="os-setup">
+    Qwen-Image-2.1-Turbo (8 steps) makes and edits the images; Inkling 2 Mini plans the steps and checks and critiques each image.
+    The benchmarks&rsquo; own judges are kept out of the search and used only for the final scores. Cost is estimated at $0.65 per
+    A6000 GPU-hour (mean of online providers).
+  </p>
+  <div class="os-stats">
+    <div class="os-stat"><div class="os-bench">GenEval2</div>
+      <div class="os-big">82.5 <small>vs. 80.2</small></div>
+      <p>Ours at B=24 vs. GPT-Image-2.6 (flare), at 35% lower cost per prompt ($0.049 vs. $0.076).</p></div>
+    <div class="os-stat"><div class="os-bench">T2I-CoReBench</div>
+      <div class="os-big">87.9 <small>vs. 88.2</small></div>
+      <p>Ours at B=16 vs. Nano Banana 2 and Pro, at 42% and 71% lower cost ($0.039 vs. $0.067 and $0.134).</p></div>
+    <div class="os-stat"><div class="os-bench">T2I-CoReBench</div>
+      <div class="os-big">87.9 <small>vs. 82.3</small></div>
+      <p>Ours at B=16 vs. GPT-Image-2.6 (flare), at 65% lower cost per prompt.</p></div>
+  </div>
+  <div class="chart-controls">
+    <div class="seg" id="os-bench" aria-label="Benchmark"><button type="button" data-v="ge2" class="on">GenEval2</button><button type="button" data-v="cb">T2I-CoReBench</button></div>
+    <div class="seg" id="os-view" aria-label="View"><button type="button" data-v="cost" class="on">Score vs cost</button><button type="button" data-v="break">By prompt size</button><button type="button" data-v="abl">Strategies at B=16</button></div>
+  </div>
+  <div class="chart-wrap">
+    <svg id="os-chart" viewBox="0 0 720 430" role="img" aria-label="Score vs cost per prompt"></svg>
+    <div class="tooltip" id="os-tip" hidden></div>
+  </div>
+  <div class="chart-legend" id="os-legend"></div>
+  <p class="note" id="os-note"></p>
+  <div class="finding">
+    <span class="finding-n">Finding 7</span>
+    Our best hybrid policy (P-SS-IR), applied to a small open-weight setup of an 8-step Qwen-Image-2.1-Turbo and Inkling 2 Mini (3.4B
+    active), surpasses GPT-Image-2.6 (flare) in prompt adherence on both benchmarks and matches Nano Banana 2 and Pro on T2I-CoReBench,
+    while costing 35&ndash;71% less per prompt. Gains are largest on reasoning-heavy prompts, where Inkling&rsquo;s planning and critique
+    supply the reasoning the base generator lacks.
+  </div>
+  <details class="toggle os-cost">
+    <summary>Where the GPU time per prompt goes</summary>
+    <div class="os-scroll"><table id="os-gpu"></table></div>
+    <p class="note">Measured at full load on one RTX A6000 (no idle time): 9.1 GPU-s per Turbo image (most are edits); Inkling&rsquo;s time is
+      its tokens per prompt divided by the token throughput of one A6000 serving 64 concurrent searches, split over its roles by their share
+      of tokens. B=8 is one stream of the B=16 search, so B=16 costs about twice as much. On one H200, Turbo takes 3.8 s per image and a B=8
+      prompt about 45 GPU-s on T2I-CoReBench and 37 on GenEval2.</p>
+  </details>
+
+  <p class="os-label">Qualitative samples <span>&middot; click our image for its full search</span></p>
+  <div class="chart-controls">
+    <div class="seg" id="os-tbench" aria-label="Benchmark"><button type="button" data-v="cb" class="on">T2I-CoReBench: reasoning types</button><button type="button" data-v="ge2">GenEval2: prompt size</button></div>
+  </div>
+  <div class="os-chips" id="os-groups"></div>
+  <div class="os-chips os-cases" id="os-cases"></div>
+  <div class="os-case" id="os-case"></div>
+</section>
+
+<section id="code">
+  <h2>Code and router</h2>
+  <p>
+    Run and evaluate test-time strategies with one command. Choose the image generator with <code>--image-preset</code>
+    (e.g. Qwen-Image-2.1, FLUX.2-klein, GPT-Image-2.6 or Nano-Banana&nbsp;2), and plug open-weight MLLMs (e.g.
+    Qwen3.6, Gemma&nbsp;4) or frontier ones (e.g. GPT-6-Sol, Gemini&nbsp;4) into the loop as planner, verifier and critic with
+    <code>--component-config</code>, and in as final judges with <code>--judges-config</code>.
+  </p>
+<div class="code-steps">
+    <div class="code-step">
+      <div class="code-label"><b>1</b> Install</div>
+      <div class="bib"><button class="copy" data-copy="code-install">Copy</button>
+<pre><code id="code-install">git clone https://github.com/shantanuj/tts-visgen.git &amp;&amp; cd tts-visgen
+pip install -e .</code></pre></div>
+    </div>
+    <div class="code-step">
+      <div class="code-label"><b>2</b> Set up the models</div>
+      <div class="bib"><button class="copy" data-copy="code-serve">Copy</button>
+<pre><code id="code-serve"># open models on your GPUs
+# Qwen-Image-2.1-Turbo: generates and edits images
+CUDA_VISIBLE_DEVICES=0 tts-serve-image --model Qwen/Qwen-Image-2.1-Turbo --port 8008
+# Inkling 2 Mini: plans, verifies and critiques
+CUDA_VISIBLE_DEVICES=1 vllm serve thinkingmachines/Inkling-2-Mini \
+  --served-model-name inkling-2-mini --reasoning-parser inkling \
+  --max-model-len 32768 --limit-mm-per-prompt '{"image": 1}' --port 8010
+
+# or closed models through the OpenAI API
+# (GPT-Image-2.6 flare with GPT-6-Luna at medium reasoning)
+export OPENAI_API_KEY=...</code></pre></div>
+    </div>
+    <div class="code-step">
+      <div class="code-label"><b>3</b> Compare parallel sampling, iterative refinement and the hybrid at 16 image calls each</div>
+      <div class="bib"><button class="copy" data-copy="code-run">Copy</button>
+<pre><code id="code-run"># open models
+tts-eval --prompt "Exactly two black cats sitting under a yellow umbrella" \
+  --image-preset qwen-image-2.1-turbo \
+  --component-config examples/component-config.inkling.json \
+  --strategies P,IR,P-SS-IR --budget 16
+
+# closed models
+tts-eval --prompt "Exactly two black cats sitting under a yellow umbrella" \
+  --image-preset gpt-image-2.6-flare \
+  --component-config examples/component-config.luna.json \
+  --strategies P,IR,P-SS-IR --budget 16</code></pre></div>
+    </div>
+  </div>
+</section>
+
+<section id="bibtex">
+  <h2>BibTeX</h2>
+  <div class="bib">
+    <button class="copy" id="copy-bib" data-copy="bib-text">Copy</button>
+<pre><code id="bib-text">@inproceedings{jaiswal2026how,
+  title={How Should We Scale Visual Generation at Test Time? Evaluating Depth, Breadth, and Hybrid Strategies},
+  author={Jaiswal, Shantanu and Prabhudesai, Mihir and Bhardwaj, Nikash and Qin, Zheyang and Zadeh, Amir and Li, Chuan and Fragkiadaki, Katerina and Pathak, Deepak},
+  booktitle={Advances in Neural Information Processing Systems},
+  year={2026},
+  eprint={2612.11710},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV},
+  url={https://arxiv.org/abs/2612.11710}
+}</code></pre>
+  </div>
+</section>
+
+</main>
+
+<div class="ftip" id="ftip" hidden></div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lb-card" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <button class="lb-close" id="lb-close" aria-label="Close">&times;</button>
+    <img id="lb-img" alt="">
+    <div class="lb-info">
+      <div class="lb-title" id="lb-title"></div>
+      <div class="lb-meta" id="lb-meta"></div>
+      <div class="lb-note" id="lb-note"></div>
+      <div class="lb-nav"><button id="lb-prev">&#8249; previous call</button><button id="lb-next">next call &#8250;</button></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>Carnegie Mellon University &middot; Lambda</p>
+</footer>
+
+<script src="assets/examples.js"></script>
+<script src="assets/examples_more.js?v=202612082"></script>
+<script src="assets/figs.js"></script>
+<script src="assets/persist.js"></script>
+<script src="assets/router.js?v=202611110127"></script>
+<script src="assets/app.js?v=202612093"></script>
+<script src="assets/openstack/data.js?v=202612082"></script>
+<script src="assets/openstack.js?v=202612089"></script>
+</body>
+</html>
